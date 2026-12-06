@@ -1,0 +1,568 @@
+/* ===== Base (mesmo estilo do portfólio antigo) ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+:root {
+  --primario: #4f46e5;
+  --secundario: #7c3aed;
+  --escuro: #0f172a;
+  --mais-escuro: #0a0f1c;
+  --claro: #e2e8f0;
+  --vidro: rgba(255, 255, 255, 0.1);
+  --vidro-fundo: rgba(255, 255, 255, 0.05);
+  --verde: #34d399;
+}
+
+body {
+  background-color: var(--escuro);
+  color: var(--claro);
+}
+
+a {
+  color: inherit;
+}
+
+/* Fundo com brilhos */
+.particulas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background: radial-gradient(circle at 10% 20%, var(--primario) 0%, transparent 20%),
+    radial-gradient(circle at 90% 80%, var(--secundario) 0%, transparent 20%),
+    var(--mais-escuro);
+}
+
+/* ===== Menu ===== */
+.navegacao {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 100;
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+.menu {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  list-style: none;
+}
+
+.menu-link {
+  position: relative;
+  padding: 0.5rem 0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.menu-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primario), var(--secundario));
+  transition: width 0.5s ease;
+}
+
+.menu-link:hover::after {
+  width: 100%;
+}
+
+.menu-botao {
+  display: none;
+  background: none;
+  border: 1px solid var(--vidro);
+  border-radius: 8px;
+  color: var(--claro);
+  font-size: 1.4rem;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+
+/* ===== Início ===== */
+.cabecalho {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 6rem 1.5rem 3rem;
+}
+
+.foto-perfil {
+  width: 320px;
+  height: 320px;
+  max-width: 80vw;
+  max-height: 80vw;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  border: 4px solid var(--vidro);
+  box-shadow: 0 0 20px rgba(79, 70, 229, 0.3);
+  animation: flutuar 5s ease-in-out infinite;
+}
+
+h1 {
+  font-size: 3.5rem;
+  color: var(--primario);
+  margin: 20px;
+}
+
+.cabecalho-subtitulo {
+  font-size: 1.3rem;
+}
+
+.cabecalho-pitch {
+  max-width: 560px;
+  margin-top: 1rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.cabecalho-botoes {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+@keyframes flutuar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* ===== Botões ===== */
+.botao {
+  display: inline-block;
+  padding: 0.9rem 2rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--claro);
+  background: linear-gradient(45deg, var(--primario), var(--secundario));
+  transition: transform 0.3s ease;
+}
+
+.botao:hover {
+  transform: translateY(-4px);
+}
+
+.botao-contorno {
+  background: transparent;
+  border-color: var(--secundario);
+}
+
+.botao-cheio {
+  width: 100%;
+}
+
+/* ===== Seções ===== */
+.secao {
+  padding: 6rem 2rem;
+}
+
+.secao-titulo {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.secao-legenda {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: rgba(226, 232, 240, 0.7);
+}
+
+.vidro {
+  background: var(--vidro-fundo);
+  border: 1px solid var(--vidro);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+/* ===== Sobre ===== */
+.sobre-caixa {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.sobre-caixa p + p {
+  margin-top: 1rem;
+}
+
+.sobre-destaque {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+/* ===== Habilidades ===== */
+.habilidades-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.habilidades-card {
+  padding: 1.5rem;
+}
+
+.habilidades-card h3 {
+  margin-bottom: 1rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.tag {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(124, 58, 237, 0.4);
+}
+
+/* ===== Projetos ===== */
+.filtros {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.filtro {
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--vidro);
+  background: var(--vidro-fundo);
+  color: var(--claro);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filtro:hover {
+  border-color: var(--secundario);
+}
+
+.filtro-ativo {
+  background: linear-gradient(45deg, var(--primario), var(--secundario));
+  border-color: transparent;
+}
+
+.projetos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--vidro-fundo);
+  border: 1px solid var(--vidro);
+  border-radius: 16px;
+  backdrop-filter: blur(5px);
+  transition: all 0.4s ease;
+}
+
+.card-link:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(79, 70, 229, 0.35);
+  border-color: var(--secundario);
+}
+
+.card-area {
+  flex: 1;
+  display: block;
+  text-decoration: none;
+}
+
+.card-link .card-area {
+  cursor: pointer;
+}
+
+.card-capa {
+  position: relative;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.35), rgba(124, 58, 237, 0.2));
+}
+
+.card-capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-iniciais {
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.card-acoes-vazio {
+  height: 1.5rem;
+}
+
+.selo {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--vidro);
+}
+
+.selo-online {
+  color: var(--verde);
+  border-color: var(--verde);
+}
+
+.card-texto {
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.card-texto h3 {
+  margin-bottom: 0.5rem;
+}
+
+.card-texto p {
+  color: rgba(226, 232, 240, 0.8);
+  line-height: 1.4;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.card-acoes {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.card-botao {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: linear-gradient(45deg, var(--primario), var(--secundario));
+  transition: transform 0.3s ease;
+}
+
+.card-botao:hover {
+  transform: translateY(-2px);
+}
+
+.card-botao-contorno {
+  background: transparent;
+  border-color: var(--secundario);
+}
+
+/* ===== Serviços ===== */
+.servicos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.5rem;
+}
+
+.servico-card {
+  padding: 1.5rem;
+}
+
+.servicos-grupo {
+  max-width: 1100px;
+  margin: 0 auto 2.5rem;
+}
+
+.servicos-grupo-titulo {
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  color: var(--secundario);
+}
+
+.servico-card h4 {
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.servico-card p {
+  color: rgba(226, 232, 240, 0.8);
+  line-height: 1.4;
+}
+
+.servicos-chamada {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+/* ===== WhatsApp fixo ===== */
+.whatsapp-flutuante {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease;
+}
+
+.whatsapp-flutuante:hover {
+  transform: translateY(-3px);
+}
+
+/* ===== Aparecer ao rolar ===== */
+.revelar {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.revelar-visivel {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== Contato ===== */
+.formulario {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.grupo-form {
+  margin-bottom: 1.5rem;
+}
+
+.campo {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--vidro);
+  background: var(--vidro-fundo);
+  color: var(--claro);
+  outline: none;
+  resize: vertical;
+}
+
+.campo:focus {
+  border-color: var(--secundario);
+  box-shadow: 0 0 10px rgba(79, 70, 229, 0.3);
+}
+
+select.campo option {
+  background: var(--escuro);
+  color: var(--claro);
+}
+
+/* ===== Rodapé ===== */
+.rodape {
+  padding: 2rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(226, 232, 240, 0.6);
+  border-top: 1px solid var(--vidro);
+}
+
+/* ===== Celular ===== */
+@media (max-width: 700px) {
+  .menu-botao {
+    display: block;
+  }
+
+  .navegacao {
+    padding: 1rem 1.5rem;
+  }
+
+  .menu {
+    display: none;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    padding-top: 1rem;
+  }
+
+  .menu-aberto {
+    display: flex;
+  }
+
+  h1 {
+    font-size: 2.4rem;
+  }
+
+  .secao-titulo {
+    font-size: 2rem;
+  }
+
+  .secao {
+    padding: 4rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .foto-perfil {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
