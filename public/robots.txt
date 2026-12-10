@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://my-portfoliovn.netlify.app/sitemap.xml
+Sitemap: https://mvinicius.vercel.app/sitemap.xml
