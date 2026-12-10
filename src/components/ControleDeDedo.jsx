@@ -18,7 +18,8 @@ export default function ControleDeDedo({ aoMover, chamando }) {
       y /= tamanho
     }
     setBola({ x, y })
-    aoMover(tamanho > 0.2 ? { x: x / Math.hypot(x, y), y: y / Math.hypot(x, y) } : PARADO)
+    // Perto do meio não anda. Arrastando pouco, anda devagar.
+    aoMover(tamanho > 0.15 ? { x, y } : PARADO)
   }
 
   function soltar() {

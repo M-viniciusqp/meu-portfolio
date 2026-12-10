@@ -7,58 +7,75 @@ const CENTRO = TAMANHO / 2
 const ARENA = 160 // raio da arena
 const ROBO = 24 // raio de cada robô
 
-// Dificuldade
-const FORCA_JOGADOR = 0.5
-const FORCA_RIVAL = 0.38
-const CHANCE_DE_VACILAR = 0.18 // de cada vez que chega na borda, quantas ele esquece de voltar
+// Dificuldade. Números menores deixam o jogo mais lento.
+const FORCA_JOGADOR = 0.32
+const FORCA_RIVAL = 0.17
+const CHANCE_DE_VACILAR = 0.4 // 0.4 = em 4 de cada 10 vezes na borda, ele esquece de voltar
+const PARTE_DO_JOGADOR = 0.43 // no empurrão, você recua 43% e o rival 57%
+const GIRO_MAXIMO = 0.05 // o quanto um robô consegue virar a cada instante
 
 const meio = { x: CENTRO, y: CENTRO }
 const distanciaDoMeio = (robo) => Math.hypot(robo.x - CENTRO, robo.y - CENTRO)
 const fora = (robo) => distanciaDoMeio(robo) > ARENA
 
 const novaLuta = () => ({
-  voce: { x: CENTRO - 70, y: CENTRO, vx: 0, vy: 0 },
-  rival: { x: CENTRO + 70, y: CENTRO, vx: 0, vy: 0 },
+  voce: { x: CENTRO - 70, y: CENTRO, vx: 0, vy: 0, angulo: 0 },
+  rival: { x: CENTRO + 70, y: CENTRO, vx: 0, vy: 0, angulo: Math.PI },
   naBorda: false,
   vacilou: false,
 })
 
-// Empurra o robô um pouco na direção de um ponto
+// Empurra o robô um pouco na direção de um ponto.
+// Perto do ponto, a força diminui, para ele não ficar tremendo.
 function acelerar(robo, alvo, forca) {
   const dx = alvo.x - robo.x
   const dy = alvo.y - robo.y
   const distancia = Math.hypot(dx, dy)
   if (distancia < 4) return
-  robo.vx += (dx / distancia) * forca
-  robo.vy += (dy / distancia) * forca
+  const intensidade = forca * Math.min(1, distancia / 60)
+  robo.vx += (dx / distancia) * intensidade
+  robo.vy += (dy / distancia) * intensidade
+}
+
+// Vira o robô aos poucos para o outro, sem dar giros bruscos
+function virar(robo, outro) {
+  const quer = Math.atan2(outro.y - robo.y, outro.x - robo.x)
+  const falta = Math.atan2(Math.sin(quer - robo.angulo), Math.cos(quer - robo.angulo))
+  robo.angulo += Math.max(-GIRO_MAXIMO, Math.min(GIRO_MAXIMO, falta))
 }
 
 function mover(robo) {
-  robo.vx *= 0.92 // atrito
-  robo.vy *= 0.92
+  robo.vx *= 0.9 // atrito
+  robo.vy *= 0.9
   robo.x += robo.vx
   robo.y += robo.vy
 }
 
 // Se os dois encostam, um empurra o outro
-function colidir(a, b) {
-  const dx = b.x - a.x
-  const dy = b.y - a.y
+function colidir(voce, rival) {
+  const dx = rival.x - voce.x
+  const dy = rival.y - voce.y
   const distancia = Math.hypot(dx, dy) || 1
   if (distancia >= ROBO * 2) return
   const nx = dx / distancia
   const ny = dy / distancia
-  const sobra = (ROBO * 2 - distancia) / 2
-  a.x -= nx * sobra
-  a.y -= ny * sobra
-  b.x += nx * sobra
-  b.y += ny * sobra
-  const impacto = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
-  const empurrao = Math.max(impacto, 0) + 1.4
-  a.vx -= nx * empurrao
-  a.vy -= ny * empurrao
-  b.vx += nx * empurrao
-  b.vy += ny * empurrao
+  const meu = PARTE_DO_JOGADOR
+  const dele = 1 - PARTE_DO_JOGADOR
+
+  // Desencosta os dois
+  const sobra = ROBO * 2 - distancia
+  voce.x -= nx * sobra * meu
+  voce.y -= ny * sobra * meu
+  rival.x += nx * sobra * dele
+  rival.y += ny * sobra * dele
+
+  // E dá o empurrão
+  const impacto = (voce.vx - rival.vx) * nx + (voce.vy - rival.vy) * ny
+  const empurrao = (Math.max(impacto, 0) + 0.5) * 2
+  voce.vx -= nx * empurrao * meu
+  voce.vy -= ny * empurrao * meu
+  rival.vx += nx * empurrao * dele
+  rival.vy += ny * empurrao * dele
 }
 
 // Um instante da luta
@@ -67,22 +84,24 @@ function passo(luta, alvo) {
   acelerar(voce, alvo, FORCA_JOGADOR)
 
   // O rival ataca e, perto da borda, volta para o meio. Às vezes ele vacila.
-  const naBorda = distanciaDoMeio(rival) > ARENA * 0.8
+  const naBorda = distanciaDoMeio(rival) > ARENA * 0.75
   if (naBorda && !luta.naBorda) luta.vacilou = Math.random() < CHANCE_DE_VACILAR
   luta.naBorda = naBorda
 
-  if (naBorda && !luta.vacilou) acelerar(rival, meio, 0.5)
+  if (naBorda && !luta.vacilou) acelerar(rival, meio, FORCA_RIVAL + 0.08)
   else acelerar(rival, voce, FORCA_RIVAL)
 
   mover(voce)
   mover(rival)
   colidir(voce, rival)
+  virar(voce, rival)
+  virar(rival, voce)
 }
 
-function desenharRobo(ctx, robo, olhandoPara, cor, nome) {
+function desenharRobo(ctx, robo, cor, nome) {
   ctx.save()
   ctx.translate(robo.x, robo.y)
-  ctx.rotate(Math.atan2(olhandoPara.y - robo.y, olhandoPara.x - robo.x))
+  ctx.rotate(robo.angulo)
   ctx.fillStyle = '#111827' // rodas
   ctx.fillRect(-18, -26, 26, 9)
   ctx.fillRect(-18, 17, 26, 9)
@@ -121,8 +140,8 @@ function desenhar(ctx, { voce, rival }) {
   ctx.fill()
   ctx.stroke()
 
-  desenharRobo(ctx, voce, rival, '#2563eb', 'VOCÊ')
-  desenharRobo(ctx, rival, voce, '#dc2626', 'RIVAL')
+  desenharRobo(ctx, voce, '#2563eb', 'VOCÊ')
+  desenharRobo(ctx, rival, '#dc2626', 'RIVAL')
 }
 
 // Mini jogo: o visitante controla um robô de sumô
@@ -174,7 +193,8 @@ export default function ArenaSumo() {
         sobra -= 16
         if (toque) {
           const eu = luta.current.voce
-          alvo.current = { x: eu.x + direcao.current.x * 100, y: eu.y + direcao.current.y * 100 }
+          // Quanto mais longe a bolinha, mais rápido o robô anda
+          alvo.current = { x: eu.x + direcao.current.x * 60, y: eu.y + direcao.current.y * 60 }
         }
         passo(luta.current, alvo.current)
         const { voce, rival } = luta.current
