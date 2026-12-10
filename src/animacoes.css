@@ -1071,6 +1071,53 @@ main,
   font-weight: 600;
 }
 
+/* Controle de dedo (só no celular) */
+.controle {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0.5rem auto 0;
+  border: 2px solid rgba(96, 165, 250, 0.6);
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.14);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.controle-bola {
+  position: absolute;
+  top: 32px;
+  left: 32px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2px solid #93c5fd;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.8);
+  pointer-events: none;
+}
+
+/* A bolinha vai de um lado ao outro para mostrar que é de arrastar */
+.controle-chamando .controle-bola {
+  animation: arraste 1.3s ease-in-out infinite;
+}
+
+@keyframes arraste {
+  25% {
+    transform: translateX(-22px);
+  }
+  75% {
+    transform: translateX(22px);
+  }
+}
+
+.jogando-sumo .whatsapp-flutuante,
+.jogando-sumo .voltar-topo {
+  visibility: hidden;
+}
+
 /* ===== Círculo que segue o mouse ===== */
 .cursor-anel {
   position: fixed;
@@ -1349,18 +1396,96 @@ main,
   }
 }
 
-.com-dedo {
-  display: none;
+/* ===== Entrada no celular ===== */
+.entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  touch-action: none;
+  background: #05070d;
+  color: #f8fafc;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-@media (pointer: coarse) {
-  .com-mouse {
-    display: none;
-  }
+/* Saída: a tela se aproxima e some */
+.entrada-saindo {
+  opacity: 0;
+  transform: scale(1.25);
+  pointer-events: none;
+}
 
-  .com-dedo {
-    display: inline;
-  }
+.entrada svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.entrada-base {
+  stroke: #2e2a6b;
+}
+
+.entrada-energia {
+  stroke: #67e8f9;
+  animation: aparecer 1.6s ease 0.6s both;
+}
+
+.entrada-chip {
+  fill: #0b1022;
+  stroke: #8b5cf6;
+  stroke-width: 3;
+}
+
+.entrada-iniciais {
+  stroke: #f8fafc;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.entrada-texto {
+  position: absolute;
+  top: calc(50% + max(100vw, 100vh) * 0.09);
+  left: 0;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  background: radial-gradient(closest-side, #05070d 60%, transparent);
+  animation: aparecer 0.8s ease 0.3s both;
+}
+
+.entrada-nome {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+}
+
+.entrada-areas {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #a5b4fc;
+}
+
+.entrada-toque {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.6rem 1.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: #05070d;
+  color: #f8fafc;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: aparecer 0.8s ease 0.8s both;
 }
 
 /* ===== Certificados ===== */

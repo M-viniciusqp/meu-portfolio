@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import Abertura from './components/Abertura.jsx'
+import AberturaCelular from './components/AberturaCelular.jsx'
 import { querMenosMovimento } from './lib/efeitos.js'
 import FundoInterativo from './components/FundoInterativo.jsx'
 import Rolagem from './components/Rolagem.jsx'
@@ -24,6 +25,10 @@ import WhatsAppFlutuante from './components/WhatsAppFlutuante.jsx'
 export default function App() {
   // A animação de entrada aparece toda vez que a página é carregada
   const [abrindo, setAbrindo] = useState(() => !querMenosMovimento())
+  // Celular e tablet têm uma entrada própria, mais leve
+  const [Entrada] = useState(() =>
+    window.matchMedia('(pointer: coarse), (max-width: 800px)').matches ? AberturaCelular : Abertura
+  )
   const [revelado, setRevelado] = useState(false)
   const revelarSite = useCallback(() => setRevelado(true), [])
   const terminarAbertura = useCallback(() => setAbrindo(false), [])
@@ -31,7 +36,7 @@ export default function App() {
   return (
     // Enquanto a abertura está fechada, as animações do topo ficam esperando
     <div className={abrindo && !revelado ? 'com-abertura' : undefined}>
-      {abrindo && <Abertura aoRevelar={revelarSite} aoTerminar={terminarAbertura} />}
+      {abrindo && <Entrada aoRevelar={revelarSite} aoTerminar={terminarAbertura} />}
       <FundoInterativo />
       <Rolagem />
       <Cursor />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Reveal from './Reveal.jsx'
+import ControleDeDedo from './ControleDeDedo.jsx'
 
 const TAMANHO = 360 // largura e altura do desenho
 const CENTRO = TAMANHO / 2
@@ -96,9 +97,9 @@ function desenharRobo(ctx, robo, olhandoPara, cor, nome) {
   ctx.fill()
   ctx.restore()
   ctx.fillStyle = '#e2e8f0'
-  ctx.font = 'bold 13px Segoe UI, sans-serif'
+  ctx.font = 'bold 15px Segoe UI, sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText(nome, robo.x, robo.y - 34)
+  ctx.fillText(nome, robo.x, robo.y - 40)
 }
 
 function desenhar(ctx, { voce, rival }) {
@@ -110,8 +111,18 @@ function desenhar(ctx, { voce, rival }) {
   ctx.lineWidth = 8
   ctx.strokeStyle = '#e2e8f0'
   ctx.stroke()
-  desenharRobo(ctx, voce, rival, '#2563eb', 'Você')
-  desenharRobo(ctx, rival, voce, '#dc2626', 'Rival')
+
+  // Anel azul para a pessoa achar o robô dela na hora
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#60a5fa'
+  ctx.fillStyle = 'rgba(96, 165, 250, 0.2)'
+  ctx.beginPath()
+  ctx.arc(voce.x, voce.y, 35, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+
+  desenharRobo(ctx, voce, rival, '#2563eb', 'VOCÊ')
+  desenharRobo(ctx, rival, voce, '#dc2626', 'RIVAL')
 }
 
 // Mini jogo: o visitante controla um robô de sumô
@@ -122,6 +133,18 @@ export default function ArenaSumo() {
   const [jogando, setJogando] = useState(false)
   const [placar, setPlacar] = useState({ voce: 0, rival: 0 })
   const [aviso, setAviso] = useState('')
+  // No celular o jogo usa um controle embaixo da arena
+  const [toque] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  const direcao = useRef({ x: 0, y: 0 }) // para onde o controle está apontando
+  const caixa = useRef(null)
+  const esperando = toque && jogando && Boolean(aviso) // ainda não mexeu no controle
+
+  // Durante a partida no celular, os botões flutuantes saem da frente
+  useEffect(() => {
+    if (!toque || !jogando) return
+    document.body.classList.add('jogando-sumo')
+    return () => document.body.classList.remove('jogando-sumo')
+  }, [toque, jogando])
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext('2d')
@@ -131,13 +154,28 @@ export default function ArenaSumo() {
     let quadro = 0
     let anterior = performance.now()
     let sobra = 0
+    let comecou = !toque // no celular, o rival espera a pessoa mexer no controle
 
     function girar(agora) {
+      if (!comecou) {
+        if (!direcao.current.x && !direcao.current.y) {
+          anterior = agora
+          quadro = requestAnimationFrame(girar)
+          return
+        }
+        comecou = true
+        setAviso('')
+      }
+
       // Mesma velocidade em telas de 60 Hz ou 144 Hz
       sobra += Math.min(agora - anterior, 100)
       anterior = agora
       while (sobra >= 16) {
         sobra -= 16
+        if (toque) {
+          const eu = luta.current.voce
+          alvo.current = { x: eu.x + direcao.current.x * 100, y: eu.y + direcao.current.y * 100 }
+        }
         passo(luta.current, alvo.current)
         const { voce, rival } = luta.current
         if (fora(voce) || fora(rival)) {
@@ -155,14 +193,16 @@ export default function ArenaSumo() {
 
     quadro = requestAnimationFrame(girar)
     return () => cancelAnimationFrame(quadro)
-  }, [jogando])
+  }, [jogando, toque])
 
   function comecar() {
     luta.current = novaLuta()
     alvo.current = { ...luta.current.rival }
-    setAviso('')
+    direcao.current = { x: 0, y: 0 }
+    setAviso(toque ? 'Arraste a bolinha azul para começar' : '')
     setJogando(true)
-    canvasRef.current.focus({ preventScroll: true })
+    if (toque) caixa.current.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    else canvasRef.current.focus({ preventScroll: true })
   }
 
   // Converte a posição do mouse/dedo para as medidas do desenho
@@ -175,12 +215,12 @@ export default function ArenaSumo() {
   }
 
   function teclado(e) {
-    const direcoes = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
-    const direcao = direcoes[e.key]
-    if (!direcao || !jogando) return
+    const setas = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
+    const seta = setas[e.key]
+    if (!seta || !jogando) return
     e.preventDefault()
     const { voce } = luta.current
-    alvo.current = { x: voce.x + direcao[0] * 120, y: voce.y + direcao[1] * 120 }
+    alvo.current = { x: voce.x + seta[0] * 120, y: voce.y + seta[1] * 120 }
   }
 
   return (
@@ -191,7 +231,7 @@ export default function ArenaSumo() {
       </Reveal>
 
       <Reveal efeito="zoom">
-        <div className="vidro arena">
+        <div ref={caixa} className="vidro arena">
           <div className="placar" aria-live="polite">
             <span>
               Você <strong>{placar.voce}</strong>
@@ -206,12 +246,12 @@ export default function ArenaSumo() {
               ref={canvasRef}
               width={TAMANHO}
               height={TAMANHO}
-              className={jogando ? 'arena-canvas arena-jogando' : 'arena-canvas'}
-              onPointerMove={apontar}
-              onPointerDown={apontar}
+              className={jogando && !toque ? 'arena-canvas arena-jogando' : 'arena-canvas'}
+              onPointerMove={toque ? undefined : apontar}
+              onPointerDown={toque ? undefined : apontar}
               onKeyDown={teclado}
               tabIndex={0}
-              aria-label="Arena de sumô. Use o mouse, o dedo ou as setas do teclado."
+              aria-label="Arena de sumô. Use o mouse, o controle ou as setas do teclado."
             />
             {!jogando && (
               <button className="botao arena-botao" onClick={comecar}>
@@ -223,6 +263,10 @@ export default function ArenaSumo() {
           <p className="arena-aviso" aria-live="polite">
             {aviso}
           </p>
+
+          {toque && (
+            <ControleDeDedo aoMover={(d) => (direcao.current = d)} chamando={esperando} />
+          )}
         </div>
       </Reveal>
     </section>

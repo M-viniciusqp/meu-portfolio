@@ -69,6 +69,7 @@ export default function FundoInterativo() {
     }
 
     function mover(e) {
+      if (e.pointerType !== 'mouse') return // no dedo, as linhas ficavam presas na tela
       mouse.x = e.clientX
       mouse.y = e.clientY
     }
@@ -79,6 +80,9 @@ export default function FundoInterativo() {
     }
 
     function redimensionar() {
+      // No celular, a barra de endereço aparece e some ao rolar e muda só a altura.
+      // Refazer o fundo nessa hora fazia a tela piscar.
+      if (window.innerWidth === largura && Math.abs(window.innerHeight - altura) < 160) return
       criarPontos()
       if (parado) desenhar()
     }
