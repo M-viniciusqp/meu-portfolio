@@ -6,6 +6,11 @@ export default function Footer() {
       <p>
         © {new Date().getFullYear()} {profile.name}. Feito com React.
       </p>
+      <p>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>
+      </p>
     </footer>
   )
 }

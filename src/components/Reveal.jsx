@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
-// Faz o conteúdo aparecer suavemente quando entra na tela ao rolar.
-export default function Reveal({ children }) {
+// Anima o conteúdo quando ele entra na tela ao rolar.
+// efeito: "subir", "esquerda", "direita" ou "zoom"
+// atraso: em milissegundos, para os itens aparecerem um depois do outro
+export default function Reveal({ children, efeito = 'subir', atraso = 0 }) {
   const ref = useRef(null)
   const [visivel, setVisivel] = useState(false)
 
@@ -13,14 +15,18 @@ export default function Reveal({ children }) {
           observador.disconnect() // só anima na primeira vez
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.1 }
     )
     observador.observe(ref.current)
     return () => observador.disconnect()
   }, [])
 
   return (
-    <div ref={ref} className={visivel ? 'revelar revelar-visivel' : 'revelar'}>
+    <div
+      ref={ref}
+      className={`revelar revelar-${efeito}${visivel ? ' revelar-visivel' : ''}`}
+      style={{ transitionDelay: `${atraso}ms` }}
+    >
       {children}
     </div>
   )

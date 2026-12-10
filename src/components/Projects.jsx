@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { projects } from '../data/projects.js'
 import ProjectCard from './ProjectCard.jsx'
+import Reveal from './Reveal.jsx'
 
 const filtros = [
   { id: 'todos', label: 'Todos' },
-  { id: 'web', label: 'Web' },
   { id: 'robotica', label: 'Robótica' },
+  { id: '3d', label: 'Impressão 3D' },
+  { id: 'web', label: 'Web' },
 ]
 
 export default function Projects() {
@@ -17,10 +19,10 @@ export default function Projects() {
 
   return (
     <section id="projetos" className="secao">
-      <h2 className="secao-titulo">Meus Projetos</h2>
-      <p className="secao-legenda">
-        Clique em um projeto publicado para abrir o site.
-      </p>
+      <Reveal>
+        <h2 className="secao-titulo">Meus Projetos</h2>
+        <p className="secao-legenda">Clique em um projeto publicado para abrir o site.</p>
+      </Reveal>
 
       <div className="filtros">
         {filtros.map((f) => (
@@ -35,8 +37,11 @@ export default function Projects() {
       </div>
 
       <div className="projetos-grade">
-        {visiveis.map((projeto) => (
-          <ProjectCard key={projeto.id} projeto={projeto} />
+        {visiveis.map((projeto, i) => (
+          // A key com o filtro faz os cards animarem de novo ao trocar de filtro
+          <Reveal key={`${filtro}-${projeto.id}`} efeito="zoom" atraso={(i % 3) * 120}>
+            <ProjectCard projeto={projeto} />
+          </Reveal>
         ))}
       </div>
     </section>

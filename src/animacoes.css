@@ -1,0 +1,1447 @@
+/* =========================================================
+   ANIMAÇÕES E EFEITOS INTERATIVOS
+   O visual básico está no styles.css; aqui fica o movimento.
+   ========================================================= */
+
+/* Os elementos em movimento nunca criam rolagem para o lado */
+html,
+body,
+main,
+.cabecalho {
+  overflow-x: clip;
+}
+
+/* ===== Fundo ===== */
+.particulas {
+  animation: respirar 12s ease-in-out infinite alternate;
+}
+
+@keyframes respirar {
+  from {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.65;
+    transform: scale(1.15);
+  }
+}
+
+.fundo-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* ===== Barra de leitura e voltar ao topo ===== */
+.barra-progresso {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  z-index: 200;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--primario), #c084fc, var(--verde));
+}
+
+.voltar-topo {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 90;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--secundario);
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--claro);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px) rotate(-180deg);
+  transition: all 0.4s ease;
+}
+
+.voltar-topo-visivel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.voltar-topo:hover {
+  background: var(--secundario);
+}
+
+/* ===== Menu ===== */
+.navegacao {
+  animation: descer 0.7s ease both;
+}
+
+@keyframes descer {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+.menu-link {
+  transition: color 0.3s ease;
+}
+
+.menu-link-ativo {
+  color: #c084fc;
+}
+
+.menu-link-ativo::after {
+  width: 100%;
+}
+
+/* ===== Topo: foto com anel girando e etiquetas em órbita ===== */
+.foto-area {
+  --tamanho: min(270px, 62vw);
+  position: relative;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  margin: 1.5rem 0 1rem;
+  animation: surgir 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.foto-area .foto-perfil {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border-color: var(--escuro);
+  animation: none;
+  transition: transform 0.5s ease;
+}
+
+.foto-area:hover .foto-perfil {
+  transform: scale(1.06);
+}
+
+.foto-anel {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primario), #c084fc, var(--verde), transparent, var(--primario));
+  filter: drop-shadow(0 0 18px rgba(124, 58, 237, 0.7));
+  animation: girar 4s linear infinite;
+}
+
+.orbita {
+  position: absolute;
+  inset: -34px;
+  pointer-events: none;
+  animation: girar 40s linear infinite;
+}
+
+.orbita-item {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angulo));
+}
+
+.orbita-item > span {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--escuro);
+  border: 1px solid var(--secundario);
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+  /* gira ao contrário para o texto ficar sempre em pé */
+  --giro: calc(var(--angulo) * -1);
+  animation: ficar-em-pe 40s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ficar-em-pe {
+  from {
+    transform: translateX(-50%) rotate(var(--giro));
+  }
+  to {
+    transform: translateX(-50%) rotate(calc(var(--giro) - 360deg));
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Nome: as letras sobem uma depois da outra */
+.palavra {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 0.35rem;
+}
+
+.letra {
+  display: inline-block;
+  background: linear-gradient(180deg, #a5b4fc 10%, var(--primario) 55%, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cair 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.2s + var(--i) * 45ms);
+}
+
+@keyframes cair {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.cabecalho-subtitulo {
+  min-height: 2rem;
+  font-weight: 600;
+}
+
+.cursor-texto {
+  display: inline-block;
+  width: 3px;
+  height: 1.2em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: var(--verde);
+  animation: piscar 0.8s steps(1) infinite;
+}
+
+@keyframes piscar {
+  50% {
+    opacity: 0;
+  }
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.entrar {
+  animation: entrar 0.8s ease both;
+  animation-delay: calc(0.9s + var(--ordem) * 0.2s);
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+/* ===== Botões com brilho passando ===== */
+.botao {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.botao::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: skewX(-20deg);
+  animation: brilho 3.5s ease-in-out infinite;
+}
+
+.botao:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 10px 25px rgba(124, 58, 237, 0.55);
+}
+
+.botao:active {
+  transform: scale(0.96);
+}
+
+@keyframes brilho {
+  0%,
+  55% {
+    left: -75%;
+  }
+  100% {
+    left: 140%;
+  }
+}
+
+/* ===== Faixa de tecnologias ===== */
+.faixa {
+  overflow: hidden;
+  padding: 1.1rem 0;
+  border-block: 1px solid var(--vidro);
+  background: rgba(79, 70, 229, 0.12);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.faixa-trilho {
+  display: flex;
+  width: max-content;
+  animation: correr 28s linear infinite;
+}
+
+.faixa:hover .faixa-trilho {
+  animation-play-state: paused;
+}
+
+.faixa-item {
+  padding: 0 1.75rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.faixa-item::before {
+  content: '✦';
+  margin-right: 1.75rem;
+  margin-left: -1.75rem;
+  position: relative;
+  left: -0.1rem;
+  color: var(--secundario);
+}
+
+.faixa-item:hover {
+  color: var(--verde);
+}
+
+@keyframes correr {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ===== Números ===== */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  max-width: 950px;
+  margin: -2.5rem auto 0; /* fica junto do "Sobre Mim" */
+  padding: 0 1.25rem;
+}
+
+.numero {
+  padding: 1.5rem 0.75rem;
+  text-align: center;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.numero:hover {
+  transform: translateY(-8px);
+  border-color: var(--secundario);
+}
+
+.numero strong {
+  display: block;
+  font-size: 3rem;
+  color: #c084fc;
+}
+
+.numero span {
+  font-size: 0.9rem;
+}
+
+/* ===== Aparecer ao rolar ===== */
+.revelar {
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.revelar-subir {
+  transform: translateY(60px);
+}
+
+.revelar-esquerda {
+  transform: translateX(-80px);
+}
+
+.revelar-direita {
+  transform: translateX(80px);
+}
+
+.revelar-zoom {
+  transform: scale(0.75) translateY(40px);
+}
+
+.revelar-visivel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Linha colorida que se desenha embaixo dos títulos */
+.secao-titulo::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: 4px;
+  margin: 0.6rem auto 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--primario), #c084fc, var(--verde));
+  transition: width 1s ease 0.4s;
+}
+
+.revelar-visivel .secao-titulo::after {
+  width: 110px;
+}
+
+/* ===== Cards com inclinação 3D e luz seguindo o mouse ===== */
+.projetos-grade > .revelar,
+.servicos-grade > .revelar,
+.habilidades-grade > .revelar {
+  display: grid; /* faz os cards da mesma linha terem a mesma altura */
+}
+
+.card,
+.servico-card,
+.habilidades-card {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--subir, 0px));
+  transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover,
+.servico-card:hover,
+.habilidades-card:hover {
+  --subir: -8px;
+  border-color: var(--secundario);
+  box-shadow: 0 18px 35px rgba(79, 70, 229, 0.35);
+}
+
+.card-link:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--subir, 0px));
+}
+
+.card::after,
+.servico-card::after,
+.habilidades-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(192, 132, 252, 0.25),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card:hover::after,
+.servico-card:hover::after,
+.habilidades-card:hover::after {
+  opacity: 1;
+}
+
+.card-capa {
+  overflow: hidden;
+}
+
+.card-capa img {
+  transition: transform 0.7s ease;
+}
+
+.card:hover .card-capa img {
+  transform: scale(1.12);
+}
+
+.selo-online::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--verde);
+  animation: pulsar 1.6s ease-out infinite;
+}
+
+@keyframes pulsar {
+  from {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8);
+  }
+  to {
+    box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
+  }
+}
+
+.filtro:hover {
+  transform: translateY(-3px);
+}
+
+.filtro:active {
+  transform: scale(0.92);
+}
+
+/* Etiquetas das habilidades aparecem uma a uma */
+.habilidades-card .tag {
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  transition-delay: calc(0.3s + var(--i) * 90ms), calc(0.3s + var(--i) * 90ms), 0s;
+}
+
+.revelar-visivel .habilidades-card .tag {
+  opacity: 1;
+  transform: none;
+}
+
+.revelar-visivel .habilidades-card .tag:hover {
+  background: var(--secundario);
+}
+
+.campo {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.campo:focus {
+  transform: scale(1.02);
+  box-shadow: 0 0 20px rgba(124, 58, 237, 0.55);
+}
+
+/* ===== WhatsApp chamando atenção ===== */
+.whatsapp-flutuante {
+  animation: chamar 2s ease-out infinite;
+}
+
+@keyframes chamar {
+  from {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 18px rgba(22, 163, 74, 0);
+  }
+}
+
+/* ===== Celular ===== */
+@media (max-width: 700px) {
+  .numeros {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    margin-top: -1.5rem;
+  }
+
+  .numero strong {
+    font-size: 2.2rem;
+  }
+
+  .numero span {
+    font-size: 0.75rem;
+  }
+
+  .revelar-esquerda,
+  .revelar-direita {
+    transform: translateY(40px);
+  }
+
+  .revelar-visivel {
+    transform: none;
+  }
+}
+
+/* ===== Destaques (fotos dos mundiais) ===== */
+.destaque {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto 5rem;
+}
+
+.destaque-invertido > :first-child {
+  order: 2;
+}
+
+.destaque > .revelar {
+  min-width: 0; /* deixa o carrossel encolher dentro da coluna */
+}
+
+/* ===== Carrossel ===== */
+.carrossel-janela {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 2px solid var(--vidro);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.carrossel-janela:hover {
+  border-color: var(--secundario);
+  box-shadow: 0 18px 40px rgba(124, 58, 237, 0.45);
+}
+
+.carrossel-trilho {
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.carrossel-foto {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: var(--mais-escuro);
+  cursor: zoom-in;
+}
+
+/* A própria foto desfocada preenche as sobras, sem cortar ninguém */
+.carrossel-foto::before {
+  content: '';
+  position: absolute;
+  inset: -30px;
+  background: var(--fundo) center / cover;
+  filter: blur(22px) brightness(0.45);
+}
+
+.carrossel-foto img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.carrossel-foto-atual img {
+  animation: aproximar 3.5s ease-out both;
+}
+
+@keyframes aproximar {
+  from {
+    transform: scale(1.09);
+  }
+}
+
+.seta {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--vidro);
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.3s ease, scale 0.2s ease;
+}
+
+.seta svg,
+.voltar-topo svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seta:hover {
+  background: var(--secundario);
+  scale: 1.12;
+}
+
+.seta-esquerda {
+  left: 0.6rem;
+}
+
+.seta-direita {
+  right: 0.6rem;
+}
+
+.carrossel-legenda {
+  min-height: 2.6rem;
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+  animation: aparecer 0.6s ease both;
+}
+
+.bolinhas {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bolinha {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.3);
+  cursor: pointer;
+  transition: width 0.35s ease, background 0.35s ease;
+}
+
+.bolinha-ativa {
+  width: 28px;
+  background: linear-gradient(90deg, var(--primario), #c084fc);
+}
+
+/* ===== Destaque principal (Coreia) ===== */
+.principal {
+  border-color: rgba(251, 191, 36, 0.7);
+  animation: dourado 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes dourado {
+  from {
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.2);
+  }
+  to {
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.55);
+  }
+}
+
+.selo-principal {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: #fbbf24;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.eventos-grade > .revelar:has(.evento-principal) {
+  grid-column: 1 / -1;
+}
+
+.evento-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.evento-principal:hover {
+  border-color: #fbbf24;
+}
+
+.evento-principal img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.evento-principal h3 {
+  font-size: 1.4rem;
+}
+
+.destaque-texto {
+  padding: 2rem;
+}
+
+.destaque-texto h3 {
+  margin: 0.75rem 0;
+  font-size: 1.7rem;
+}
+
+.destaque-texto p {
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+.destaque-texto small {
+  display: block;
+  margin-top: 0.75rem;
+  color: rgba(226, 232, 240, 0.65);
+}
+
+.destaque-ano {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 999px;
+  color: var(--verde);
+  border: 1px solid var(--verde);
+}
+
+/* Foto em tela cheia */
+.ampliada {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(5, 7, 13, 0.93);
+  cursor: zoom-out;
+  animation: aparecer 0.3s ease both;
+}
+
+.ampliada figure {
+  text-align: center;
+  color: #e2e8f0;
+  animation: surgir 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ampliada img {
+  max-width: 92vw;
+  max-height: 82vh;
+  border-radius: 14px;
+}
+
+.ampliada figcaption {
+  margin-top: 0.75rem;
+}
+
+.ampliada-fechar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--vidro);
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ===== Pódio ===== */
+.podio {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.75rem;
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+}
+
+.degrau {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  background: none;
+  border: none;
+  color: var(--claro);
+  cursor: pointer;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.degrau:hover,
+.degrau-ativo {
+  transform: translateY(-10px);
+  filter: brightness(1.25);
+}
+
+.degrau .medalha {
+  width: 58px;
+  height: 58px;
+  font-size: 1.15rem;
+}
+
+.degrau-1 .medalha {
+  width: 74px;
+  height: 74px;
+  font-size: 1.5rem;
+}
+
+.degrau-bloco {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--vidro);
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.55), rgba(79, 70, 229, 0.08));
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, box-shadow 0.3s ease;
+}
+
+.revelar-visivel .degrau-bloco {
+  transform: scaleY(1);
+}
+
+.degrau-1 .degrau-bloco {
+  height: 150px;
+}
+
+.degrau-2 .degrau-bloco {
+  height: 115px;
+}
+
+.degrau-3 .degrau-bloco {
+  height: 90px;
+}
+
+.degrau-ativo .degrau-bloco {
+  box-shadow: 0 0 30px rgba(192, 132, 252, 0.8);
+}
+
+.degrau-bloco strong {
+  font-size: 2.2rem;
+}
+
+.podio-limpar {
+  margin: -1rem 0 2rem;
+}
+
+.medalha {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #1f1300;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  background-size: 250% 100%;
+  animation: reluzir 3s linear infinite;
+}
+
+.medalha-1 {
+  background-image: linear-gradient(110deg, #f59e0b 30%, #fef3c7 45%, #f59e0b 60%);
+}
+
+.medalha-2 {
+  background-image: linear-gradient(110deg, #94a3b8 30%, #f8fafc 45%, #94a3b8 60%);
+}
+
+.medalha-3 {
+  background-image: linear-gradient(110deg, #c2703d 30%, #fcd9bd 45%, #c2703d 60%);
+}
+
+@keyframes reluzir {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.eventos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.eventos-grade > .revelar {
+  display: grid;
+}
+
+.evento {
+  position: relative;
+  padding: 1.25rem;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.evento:hover {
+  border-color: var(--secundario);
+  box-shadow: 0 15px 30px rgba(79, 70, 229, 0.4);
+}
+
+.evento header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.evento h3 {
+  font-size: 1.05rem;
+}
+
+.evento ul {
+  list-style: none;
+}
+
+.evento li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  transition: translate 0.25s ease;
+}
+
+.evento li:hover {
+  translate: 8px 0;
+}
+
+.evento li:hover .medalha {
+  rotate: 360deg;
+  transition: rotate 0.6s ease;
+}
+
+/* ===== Arena de Sumô ===== */
+.arena {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.placar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.placar strong {
+  font-size: 1.6rem;
+  margin: 0 0.4rem;
+  color: #c084fc;
+}
+
+.arena-tela {
+  position: relative;
+}
+
+.arena-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+}
+
+/* Só trava a rolagem do dedo enquanto a partida está rolando */
+.arena-jogando {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.arena-botao {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.arena-aviso {
+  margin-top: 0.5rem;
+  min-height: 1.5rem;
+  font-weight: 600;
+}
+
+/* ===== Círculo que segue o mouse ===== */
+.cursor-anel {
+  position: fixed;
+  top: -16px;
+  left: -16px;
+  z-index: 500;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #c084fc;
+  pointer-events: none;
+  opacity: 0;
+  transition: scale 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+}
+
+.cursor-anel-visivel {
+  opacity: 0.8;
+}
+
+.cursor-anel-grande {
+  scale: 1.8;
+  background: rgba(192, 132, 252, 0.2);
+}
+
+@media (max-width: 800px) {
+  .destaque {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .destaque-invertido > :first-child {
+    order: 0;
+  }
+}
+
+/* ===== Abertura ===== */
+.com-abertura .navegacao,
+.com-abertura .foto-area,
+.com-abertura .letra,
+.com-abertura .entrar {
+  animation-play-state: paused;
+}
+
+.abertura {
+  /* A rolagem muda estes três valores */
+  --carga: 0;
+  --abrir: 0;
+  --zoom: 1;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  touch-action: none;
+  color: #f8fafc;
+  /* Some só no finalzinho, quando a janela já tomou a tela */
+  opacity: calc((1 - var(--abrir)) * 8);
+}
+
+.circuito {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+/* Mergulho para dentro do chip */
+.placa,
+.furo {
+  transform: scale(var(--zoom));
+  transform-origin: 0 0;
+}
+
+.placa {
+  opacity: calc(1 - var(--abrir) * var(--abrir));
+}
+
+.furo {
+  opacity: calc(var(--abrir) * 5);
+}
+
+.miolo {
+  opacity: calc(1 - var(--abrir) * 5);
+}
+
+/* As trilhas se desenham quando a página carrega */
+.trilha {
+  stroke: #2e2a6b;
+  stroke-width: 2;
+  stroke-dasharray: 1 2;
+  animation: desenhar 1.4s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--ordem) * 1s) both;
+}
+
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 1.01;
+  }
+}
+
+/* Pequenos sinais passando enquanto ninguém rola */
+.pulso {
+  stroke: #818cf8;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.06 2;
+  opacity: 0;
+  animation: viajar 3.2s linear calc(1.3s + var(--ordem) * 8s) infinite;
+}
+
+@keyframes viajar {
+  from {
+    opacity: 0.9;
+    stroke-dashoffset: 0.06;
+  }
+  to {
+    opacity: 0.9;
+    stroke-dashoffset: -1;
+  }
+}
+
+/* A energia avança conforme a rolagem */
+.energia {
+  stroke: #67e8f9;
+  stroke-width: 2.5;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(clamp(0, 1 - (var(--carga) - var(--ordem)) * 1.5, 1.01) * 1px);
+}
+
+.pino {
+  fill: #312e81;
+}
+
+.pino-aceso {
+  fill: #a5f3fc;
+  opacity: calc((var(--carga) - var(--ordem) - 0.6) * 10);
+}
+
+.chip-fundo {
+  fill: #0b1022;
+}
+
+.iniciais {
+  stroke: #f8fafc;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  animation: desenhar 0.8s ease 0.9s both;
+}
+
+.iniciais-v {
+  animation-delay: 1.3s;
+}
+
+.chip {
+  stroke: #8b5cf6;
+  stroke-width: 2.5;
+  stroke-dasharray: 1 2;
+  animation: desenhar 1s ease 0.5s both;
+  filter: drop-shadow(0 0 calc(8px + var(--carga) * 22px) #8b5cf6);
+}
+
+/* Contorno que vai fechando em volta do chip */
+.chip-carga {
+  stroke: #67e8f9;
+  stroke-width: 3.5;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc((1 - var(--carga)) * 1.01px);
+}
+
+.abertura-texto {
+  position: absolute;
+  top: calc(50% + max(100vw, 100vh) * 0.09);
+  left: 0;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  background: radial-gradient(closest-side, #05070d 55%, transparent);
+  opacity: calc(1 - var(--abrir) * 5);
+  translate: 0 calc(var(--abrir) * 150px);
+}
+
+.abertura-nome {
+  font-size: clamp(1.15rem, 5vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: focar 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+}
+
+@keyframes focar {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+    filter: blur(10px);
+  }
+}
+
+.abertura-areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  list-style: none;
+  animation: aparecer 0.9s ease 1.9s both;
+}
+
+/* Cada área acende na sua vez */
+.abertura-areas li {
+  --aceso: clamp(0, (var(--carga) - var(--i) * 0.2) * 5, 1);
+  padding: 0.3rem 0.85rem;
+  border: 1px solid rgba(103, 232, 249, calc(0.2 + var(--aceso) * 0.8));
+  border-radius: 999px;
+  background: rgba(34, 211, 238, calc(var(--aceso) * 0.14));
+  box-shadow: 0 0 calc(var(--aceso) * 18px) rgba(34, 211, 238, 0.45);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  opacity: calc(0.5 + var(--aceso) * 0.5);
+}
+
+.abertura-rolar {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  background: none;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: calc(1 - var(--abrir) * 5);
+  animation: aparecer 0.8s ease 2.1s backwards;
+}
+
+.rolar-mouse {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+}
+
+.rolar-mouse::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #67e8f9;
+  animation: rolar-ponto 1.6s ease infinite;
+}
+
+@keyframes rolar-ponto {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.com-dedo {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .com-mouse {
+    display: none;
+  }
+
+  .com-dedo {
+    display: inline;
+  }
+}
+
+/* ===== Certificados ===== */
+.certificados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0.75rem;
+  max-width: 960px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.certificado {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--vidro);
+  border-radius: 10px;
+  background: var(--vidro-fundo);
+  transition: translate 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  animation: entrar 0.5s ease both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.certificado:hover {
+  translate: 0 -3px;
+  border-color: var(--secundario);
+  background: rgba(124, 58, 237, 0.12);
+}
+
+.certificado-sigla {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.certificado h3 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.certificado p {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: rgba(226, 232, 240, 0.6);
+}
+
+.rodape p + p {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 800px) {
+  .evento-principal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Quem pediu menos movimento no aparelho vê tudo parado */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .revelar,
+  .habilidades-card .tag {
+    opacity: 1;
+    transform: none;
+  }
+
+  .degrau-bloco {
+    transform: none;
+  }
+}

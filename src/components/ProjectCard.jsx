@@ -6,13 +6,14 @@
 
 import { profile } from '../data/profile.js'
 import { linkWhatsApp } from '../lib/whatsapp.js'
+import { inclinar, desinclinar } from '../lib/efeitos.js'
 
 export default function ProjectCard({ projeto }) {
-  const { title, description, tags, image, imagePosition, demo, github, category } = projeto
+  const { title, description, tags, image, imagePosition, demo, category } = projeto
   const publicado = Boolean(demo)
 
   // Texto do selo no canto da imagem
-  const selo = publicado ? 'Publicado' : github ? 'Código no GitHub' : 'Código privado'
+  const selo = projeto.selo || (publicado ? 'Publicado' : 'Robótica')
 
   // Sem imagem, a capa mostra as iniciais do projeto
   const iniciais = title
@@ -59,10 +60,14 @@ export default function ProjectCard({ projeto }) {
     </>
   )
 
-  const temAcoes = publicado || github || category === 'web'
+  const temAcoes = publicado || category === 'web'
 
   return (
-    <article className={publicado ? 'card card-link' : 'card'}>
+    <article
+      className={publicado ? 'card card-link' : 'card'}
+      onPointerMove={inclinar}
+      onPointerLeave={desinclinar}
+    >
       {publicado ? (
         <a href={demo} target="_blank" rel="noopener noreferrer" className="card-area">
           {conteudo}
@@ -85,16 +90,6 @@ export default function ProjectCard({ projeto }) {
             className="card-botao card-botao-contorno"
           >
             Quero um assim
-          </a>
-        )}
-        {github && (
-          <a
-            href={github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="card-botao card-botao-contorno"
-          >
-            Código ↗
           </a>
         )}
       </div>

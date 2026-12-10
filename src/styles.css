@@ -56,7 +56,7 @@ a {
 .menu {
   display: flex;
   justify-content: center;
-  gap: 3rem;
+  gap: clamp(1rem, 2.8vw, 3rem);
   list-style: none;
 }
 
@@ -206,28 +206,101 @@ h1 {
 }
 
 /* ===== Sobre ===== */
-.sobre-caixa {
-  max-width: 650px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-  font-size: 1.15rem;
-  line-height: 1.6;
+.sobre {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  max-width: 960px;
+  margin: 1rem auto 0;
 }
 
-.sobre-caixa p + p {
-  margin-top: 1rem;
+.sobre > * {
+  min-width: 0;
 }
 
-.sobre-destaque {
-  color: var(--verde);
+.sobre-texto h3 {
+  margin-bottom: 1rem;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.sobre-texto p {
+  line-height: 1.7;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.sobre-texto p + p {
+  margin-top: 0.85rem;
+}
+
+.trajetoria {
+  list-style: none;
+  border-left: 2px solid rgba(124, 58, 237, 0.35);
+}
+
+.trajetoria li {
+  position: relative;
+  padding: 0 0 2rem 1.75rem;
+}
+
+.trajetoria li:last-child {
+  padding-bottom: 0;
+}
+
+/* Bolinha em cima da linha */
+.trajetoria li::before {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--secundario);
+  box-shadow: 0 0 0 4px var(--escuro);
+}
+
+.trajetoria span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a5b4fc;
+}
+
+.trajetoria strong {
+  display: block;
+  margin-top: 0.35rem;
   font-weight: 600;
+  line-height: 1.4;
+}
+
+.trajetoria .ouro::before {
+  background: #fbbf24;
+  box-shadow: 0 0 0 4px var(--escuro), 0 0 14px 4px rgba(251, 191, 36, 0.7);
+}
+
+.trajetoria .ouro span {
+  color: #fbbf24;
+}
+
+@media (max-width: 800px) {
+  .sobre {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .sobre-texto h3 {
+    font-size: 1.45rem;
+  }
 }
 
 /* ===== Habilidades ===== */
 .habilidades-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 1.5rem;
   max-width: 1000px;
   margin: 0 auto;
@@ -286,7 +359,7 @@ h1 {
 
 .projetos-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 2rem;
   max-width: 1200px;
   margin: 0 auto;
@@ -519,7 +592,7 @@ select.campo option {
 }
 
 /* ===== Celular ===== */
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .menu-botao {
     display: block;
   }
@@ -539,7 +612,9 @@ select.campo option {
   .menu-aberto {
     display: flex;
   }
+}
 
+@media (max-width: 700px) {
   h1 {
     font-size: 2.4rem;
   }
@@ -550,6 +625,40 @@ select.campo option {
 
   .secao {
     padding: 4rem 1.25rem;
+  }
+}
+
+/* ===== Botões alinhados: mesmo tamanho em cada grupo ===== */
+.cabecalho-botoes .botao {
+  min-width: 15rem;
+  text-align: center;
+}
+
+.card-acoes .card-botao {
+  flex: 1;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+  /* Um embaixo do outro, todos com a mesma largura */
+  .cabecalho-botoes {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  /* Filtros em duas colunas iguais, sem sobrar um sozinho */
+  .filtros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Espaço para os botões flutuantes não cobrirem o rodapé */
+  .rodape {
+    padding-bottom: 6rem;
   }
 }
 
