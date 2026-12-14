@@ -98,7 +98,7 @@ export const skills = [
   },
   {
     group: 'Front-End',
-    items: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS', 'Design responsivo'],
+    items: ['HTML', 'CSS', 'JavaScript', 'React'],
   },
   {
     group: 'Ferramentas',
